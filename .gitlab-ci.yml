@@ -1,0 +1,33 @@
+stages:
+    - build
+    - deploy
+    
+build:
+    stage: build    
+    before_script:        
+        - echo "Prepare before builds $CI_PROJECT_NAME"
+        - sudo chmod +x init-project.sh
+        - sudo bash init-project.sh $CI_PROJECT_NAME
+        - cd /var/www/html/simpel-plugins/simrsgosv2/plugins/$CI_PROJECT_NAME
+        - sudo git checkout -- *
+        - sudo git pull origin main
+        - sudo chmod +x build.sh
+    script:
+        - sudo bash build.sh "$CI_PROJECT_NAME"
+    only:
+        - main
+    tags:
+        - build
+
+deploy:
+    stage: deploy
+    before_script:
+        - cd /var/www/html/deploys
+        - sudo chmod +x deploy.sh
+    script:
+        - echo "Deploy SIMpel Plugin $CI_COMMIT_TAG"
+        - sudo bash deploy.sh "$CI_COMMIT_TAG" "$CI_PROJECT_NAME"
+    only:
+        - tags
+    tags:
+        - deploy
